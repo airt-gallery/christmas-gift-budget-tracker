@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="christmas-gift-budget-tracker">
+<meta name="airt-version" content="1.0">
+<title>Christmas gift budget tracker</title>
+<style>
+:root{--sea:#0b6e99;--deep:#08506f;--sand:#fff6e0;--gum:#2e7d4f;--coral:#d9472b;--sun:#ffc93c;--ink:#1f2a30;--muted:#5d6b72;--line:#ecd9ad;--card:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--sand);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+header.top{background:var(--gum);color:#fff;padding:16px 14px 14px;border-bottom:6px solid var(--sun);text-align:center}
+header.top h1{margin:0;font-size:24px;line-height:1.2}
+header.top p{margin:6px 0 0;font-size:15px;opacity:.95}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+h2{font-size:19px;margin:0 0 8px;color:var(--deep)}
+.small{font-size:14px;color:var(--muted);margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:stretch}
+.row .grow{flex:1 1 160px;min-width:0}
+input[type=text]{width:100%;min-height:48px;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+input.money{font-size:22px;font-weight:700}
+input:focus{outline:3px solid var(--sun);outline-offset:1px}
+.f{display:block;font-size:14px;font-weight:600;color:var(--deep);margin-top:10px}
+.f input{margin-top:4px}
+button.b{min-height:48px;min-width:48px;padding:8px 16px;border-radius:10px;border:2px solid var(--gum);background:#fff;color:var(--gum);font:inherit;font-weight:700;cursor:pointer}
+button.b.main{background:var(--gum);color:#fff}
+button.b.big{flex:1 1 200px;font-size:19px;min-height:56px}
+button.b.warn{border-color:var(--coral);color:var(--coral)}
+button.b.warn.armed{background:var(--coral);color:#fff}
+.msg{min-height:22px;margin:10px 0 0;font-weight:600;color:var(--gum)}
+.msg.err{color:var(--coral);background:#fdece8;border-left:6px solid var(--coral);padding:8px 10px;border-radius:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tile{border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.tile .k{font-size:14px;font-weight:600;color:var(--muted)}
+.tile .v{font-size:24px;font-weight:800;color:var(--deep);overflow-wrap:anywhere}
+.tile.spent .v{color:var(--coral)}
+.tile.left .v{color:var(--gum)}
+.tile.left.neg .v{color:var(--coral)}
+.bar{height:22px;border-radius:11px;background:#e7f1ea;border:2px solid var(--line);overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%;width:0;background:var(--gum);transition:width .3s}
+.bar.over span{background:var(--coral)}
+.note{border-radius:8px;padding:8px 10px;margin-top:10px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.note.gentle{background:#fff3cf;border-left:6px solid #c99700;color:#3a2a00}
+.note.strong{background:#fdece8;border-left:6px solid var(--coral);color:#7a1f0e}
+.note.info{background:#e9f4f9;border-left:6px solid var(--sea);color:var(--deep)}
+.person{border-top:2px solid var(--line);padding-top:10px;margin-top:10px}
+.person:first-child{border-top:0;margin-top:0;padding-top:0}
+.person h3{margin:0;font-size:18px;color:var(--deep);overflow-wrap:anywhere}
+.person .pt{margin:2px 0 4px;font-size:14px;color:var(--muted)}
+ul.list{list-style:none;margin:4px 0 0;padding:0}
+ul.list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+ul.list li:first-child{border-top:0}
+ul.list li .info{flex:1 1 140px;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+ul.list li .info input{width:28px;height:28px;margin:0;flex:0 0 28px;accent-color:var(--gum)}
+ul.list li .nm{font-weight:700;overflow-wrap:anywhere}
+ul.list li .pr{display:block;font-size:14px;color:var(--muted);font-weight:600}
+ul.list li.got .nm{text-decoration:line-through;color:var(--muted)}
+ul.list li.got .pr{color:var(--gum)}
+ul.list li .btns{display:flex;gap:8px;margin-left:auto}
+ul.list li button{min-height:44px;padding:6px 12px;font-size:15px}
+ul.list li.editing{background:#fff3cf;border-radius:8px}
+.guide{background:#e9f4f9;border-left:6px solid var(--sea)}
+.guide ul{margin:6px 0 0;padding-left:20px}
+.guide li{margin:4px 0}
+.foot{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
+@media (max-width:360px){.tile .v{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Christmas gift budget tracker</h1>
+  <p>Set your budget, list your gift ideas, and see what's spent and what's left.</p>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h2>1. Your total budget</h2>
+    <div class="row">
+      <div class="grow"><input type="text" class="money" id="budget" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="$0.00" aria-label="Total budget in dollars"></div>
+      <button class="b main" id="setBudget" type="button">Set budget</button>
+    </div>
+    <p class="small">Australian dollars, for all your Christmas presents.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Spent and left</h2>
+    <div class="grid">
+      <div class="tile"><div class="k">Budget</div><div class="v" id="sBudget">$0.00</div></div>
+      <div class="tile spent"><div class="k">Spent</div><div class="v" id="sSpent">$0.00</div></div>
+      <div class="tile left" id="tLeft"><div class="k" id="kLeft">Left</div><div class="v" id="sLeft">$0.00</div></div>
+      <div class="tile"><div class="k">Still to buy</div><div class="v" id="sToBuy">$0.00</div></div>
+    </div>
+    <div class="bar" id="bar" role="img" aria-label="Spent so far"><span id="barFill"></span></div>
+    <p class="small" id="sLine">No gifts yet.</p>
+    <div id="notes"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="formTitle">3. Add a gift idea</h2>
+    <label class="f">Who's it for?<input type="text" id="who" list="peopleList" maxlength="30" autocomplete="off" placeholder="e.g. Nanna June"></label>
+    <datalist id="peopleList"></datalist>
+    <label class="f">Gift idea<input type="text" id="gift" maxlength="40" autocomplete="off" placeholder="e.g. Garden gloves"></label>
+    <label class="f">Price ($)<input type="text" class="money" id="price" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="$0.00"></label>
+    <div class="row">
+      <button class="b main big" id="addGift" type="button">Add gift</button>
+      <button class="b" id="cancelEdit" type="button" hidden>Cancel</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>4. People and gifts</h2>
+    <p class="small" id="giftCount">No gifts yet. Add one above.</p>
+    <div id="people"></div>
+  </section>
+
+  <section class="card guide">
+    <h2>A general guide only</h2>
+    <ul>
+      <li>This app only adds up the amounts you type in. It isn't financial advice.</li>
+      <li>Money is counted in whole cents, so the totals add up exactly.</li>
+      <li>No bank details are needed, and nothing is sent anywhere.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Start again</h2>
+    <div class="row"><button class="b warn" id="reset" type="button">Clear everything</button></div>
+    <p class="small">Needs two taps, so nothing is cleared by accident. Saved on this device only. No account, and nothing is sent anywhere.</p>
+  </section>
+  <p class="foot">AiRT Official · Christmas gift budget tracker · v1.0 · github.com/airt-gallery</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var KEY = "christmas-gift-budget-tracker-data";
+var MAXG = 100, MAXWHO = 30, MAXGIFT = 40, MAXPRICE = 10000000, MAXBUDGET = 100000000; // cents: $100,000 a gift, $1,000,000 budget
+var state = fresh();
+var editing = null;    // id of the gift being edited
+var armed = {};        // two-tap buttons
+
+function $(id){ return document.getElementById(id); }
+function fresh(){ return {v: 1, budget: 0, gifts: [], next: 1}; }
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function tidy(s, n){ return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, n); }
+function same(a, b){ return a.toLocaleLowerCase("en-AU") === b.toLocaleLowerCase("en-AU"); }
+function okCents(n, max){ return typeof n === "number" && isFinite(n) && Math.floor(n) === n && n >= 0 && n <= max; }
+
+// ---- money: always whole cents (integers), never fractions of a dollar ----
+// "12", "12.5", "$12.50", "1,250.00" -> 1200, 1250, 1250, 125000. Anything else -> NaN.
+function parseMoney(s){
+  var t = String(s == null ? "" : s).replace(/\s+/g, "");
+  if (t.charAt(0) === "$") t = t.slice(1);
+  var m = /^(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d{1,2}))?$/.exec(t);
+  if (!t || !m || (m[1] === undefined && m[2] === undefined)) return NaN;
+  var dollars = m[1] ? parseInt(m[1].replace(/,/g, ""), 10) : 0;
+  var cents = m[2] ? parseInt((m[2] + "0").slice(0, 2), 10) : 0;
+  return dollars * 100 + cents;
+}
+function money(c){
+  var neg = c < 0, a = Math.abs(c), d = String(Math.floor(a / 100)), r = a % 100;
+  d = d.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "-" : "") + "$" + d + "." + (r < 10 ? "0" : "") + r;
+}
+
+// ---- the heart of it: one running total ----
+// spent = bought gifts; left = budget - spent; still to buy = ideas not bought yet.
+function totals(budget, gifts){
+  var planned = 0, spent = 0, bought = 0, people = [], byWho = {};
+  gifts.forEach(function(g){
+    planned += g.price;
+    if (g.bought) { spent += g.price; bought++; }
+    var k = g.who.toLocaleLowerCase("en-AU");
+    if (!byWho[k]) { byWho[k] = {who: g.who, planned: 0, spent: 0, count: 0, bought: 0}; people.push(byWho[k]); }
+    var p = byWho[k]; p.planned += g.price; p.count++;
+    if (g.bought) { p.spent += g.price; p.bought++; }
+  });
+  return {budget: budget, planned: planned, spent: spent, left: budget - spent, toBuy: planned - spent,
+          afterAll: budget - planned, count: gifts.length, bought: bought, people: people,
+          overSpent: budget > 0 && spent > budget, overPlanned: budget > 0 && planned > budget};
+}
+
+// ---- saving: this device only ----
+function clean(raw){
+  var s = fresh();
+  if (!raw || typeof raw !== "object") return s;
+  if (okCents(raw.budget, MAXBUDGET)) s.budget = raw.budget;
+  (Array.isArray(raw.gifts) ? raw.gifts : []).forEach(function(g){
+    if (!g || typeof g !== "object" || s.gifts.length >= MAXG) return;
+    var w = tidy(g.who, MAXWHO), n = tidy(g.gift, MAXGIFT);
+    if (!w || !n || !okCents(g.price, MAXPRICE)) return;
+    if (s.gifts.some(function(x){ return same(x.who, w) && same(x.gift, n); })) return;
+    var first = s.gifts.filter(function(x){ return same(x.who, w); })[0];
+    s.gifts.push({id: s.next++, who: first ? first.who : w, gift: n, price: g.price, bought: g.bought === true});
+  });
+  return s;
+}
+function load(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { raw = null; }
+  state = clean(raw); editing = null; disarmAll(); fillForm(null); $("budget").value = state.budget ? money(state.budget) : ""; render();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { say("Couldn't save on this device. Your changes stay until you close the page.", true); }
+}
+function say(t, err){ var m = $("msg"); m.textContent = t; m.className = err ? "msg err" : "msg"; }
+
+// ---- the budget ----
+function setBudget(){
+  var v = $("budget").value.trim(), c = v === "" ? 0 : parseMoney(v);
+  if (!okCents(c, MAXBUDGET)) { say("Type the budget in dollars, like 400 or 400.50 (up to $1,000,000).", true); return; }
+  state.budget = c; $("budget").value = c ? money(c) : ""; save(); render();
+  say(c ? "Budget set to " + money(c) + "." : "Budget cleared.");
+}
+
+// ---- adding, editing and deleting gifts ----
+function byId(id){ return state.gifts.filter(function(g){ return g.id === id; })[0]; }
+function fillForm(g){
+  $("who").value = g ? g.who : ""; $("gift").value = g ? g.gift : ""; $("price").value = g ? money(g.price) : "";
+  $("addGift").textContent = g ? "Save changes" : "Add gift"; $("cancelEdit").hidden = !g;
+  $("formTitle").textContent = g ? "3. Edit a gift idea" : "3. Add a gift idea";
+}
+function submit(){
+  var w = tidy($("who").value, MAXWHO), n = tidy($("gift").value, MAXGIFT), pv = $("price").value.trim(), p = pv === "" ? 0 : parseMoney(pv);
+  if (!w) return say("Type who the gift is for first.", true);
+  if (!n) return say("Type a gift idea for " + w + ".", true);
+  if (!okCents(p, MAXPRICE)) return say("Type the price in dollars, like 25 or 24.95 (up to $100,000).", true);
+  var dup = state.gifts.filter(function(g){ return g.id !== editing && same(g.who, w) && same(g.gift, n); })[0];
+  if (dup) return say(dup.gift + " for " + dup.who + " is already on the list.", true);
+  var known = state.gifts.filter(function(g){ return g.id !== editing && same(g.who, w); })[0];
+  if (known) w = known.who;   // keep one spelling per person
+  if (editing !== null) {
+    var g = byId(editing);
+    if (g) { g.who = w; g.gift = n; g.price = p; }
+    editing = null; say("Saved changes to " + n + ".");
+  } else {
+    if (state.gifts.length >= MAXG) return say("That's the limit of " + MAXG + " gifts.", true);
+    state.gifts.push({id: state.next++, who: w, gift: n, price: p, bought: false});
+    say("Added " + n + " for " + w + ".");
+  }
+  fillForm(null); save(); render();
+}
+function edit(id){ var g = byId(id); if (!g) return; editing = id; fillForm(g); say("Editing " + g.gift + ". Change it, then tap Save changes."); render(); $("gift").focus(); }
+function cancelEdit(){ editing = null; fillForm(null); say(""); render(); }
+function toggle(id, on){ var g = byId(id); if (!g) return; g.bought = on; save(); render(); say(on ? "Ticked off " + g.gift + " for " + g.who + "." : g.gift + " is back on the to-buy list."); }
+function del(id, btn){
+  var k = "g" + id, g = byId(id); if (!g) return;
+  if (!armed[k]) { disarmAll(); armed[k] = setTimeout(disarmAll, 5000); btn.classList.add("armed"); btn.textContent = "Tap again to delete"; return; }
+  disarmAll();
+  state.gifts = state.gifts.filter(function(x){ return x.id !== id; });
+  if (editing === id) { editing = null; fillForm(null); }
+  say("Deleted " + g.gift + "."); save(); render();
+}
+function disarmAll(){
+  Object.keys(armed).forEach(function(k){ clearTimeout(armed[k]); }); armed = {};
+  document.querySelectorAll("button.armed").forEach(function(b){ b.classList.remove("armed"); b.textContent = b.getAttribute("data-label"); });
+}
+function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+
+// ---- drawing the page (always as plain text) ----
+function render(){
+  var t = totals(state.budget, state.gifts);
+  $("sBudget").textContent = money(t.budget);
+  $("sSpent").textContent = money(t.spent);
+  $("kLeft").textContent = t.left < 0 ? "Over by" : "Left";
+  $("sLeft").textContent = money(Math.abs(t.left));
+  $("tLeft").className = "tile left" + (t.left < 0 ? " neg" : "");
+  $("sToBuy").textContent = money(t.toBuy);
+  var share = t.budget > 0 ? Math.min(100, Math.round(t.spent * 100 / t.budget)) : 0;
+  $("barFill").style.width = share + "%";
+  $("bar").className = "bar" + (t.overSpent ? " over" : "");
+  $("sLine").textContent = t.count === 0 ? "No gifts yet." : plural(t.bought, "gift", "gifts") + " bought, " + plural(t.count - t.bought, "gift", "gifts") + " to go. All ideas together: " + money(t.planned) + ".";
+  var nt = $("notes"); while (nt.firstChild) nt.removeChild(nt.firstChild);
+  if (t.budget === 0 && t.count) nt.appendChild(el("p", "note info", "Set a total budget above to see what's left."));
+  if (t.overSpent) nt.appendChild(el("p", "note strong", "Over budget: you've spent " + money(t.spent - t.budget) + " more than your budget."));
+  else if (t.overPlanned) nt.appendChild(el("p", "note gentle", "Heads up: if you buy every idea, you'll be " + money(t.planned - t.budget) + " over budget. Swap or drop an idea, or raise the budget."));
+  else if (t.budget > 0 && t.count) nt.appendChild(el("p", "note info", "On track: after every idea, you'll still have " + money(t.afterAll) + " left."));
+
+  var dl = $("peopleList"); while (dl.firstChild) dl.removeChild(dl.firstChild);
+  t.people.forEach(function(p){ var o = document.createElement("option"); o.value = p.who; dl.appendChild(o); });
+  $("giftCount").textContent = t.count === 0 ? "No gifts yet. Add one above." : plural(t.count, "gift idea", "gift ideas") + " for " + plural(t.people.length, "person", "people") + ". Tick a gift when you've bought it.";
+  var box = $("people"); while (box.firstChild) box.removeChild(box.firstChild);
+  t.people.forEach(function(p){
+    var sec = el("div", "person");
+    sec.appendChild(el("h3", "", p.who));
+    sec.appendChild(el("p", "pt", plural(p.count, "gift", "gifts") + " · " + money(p.planned) + " in ideas · " + money(p.spent) + " spent"));
+    var ul = el("ul", "list");
+    state.gifts.filter(function(g){ return same(g.who, p.who); }).forEach(function(g){
+      var li = el("li", (g.bought ? "got" : "") + (g.id === editing ? " editing" : ""));
+      var lab = el("label", "info"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = g.bought; cb.setAttribute("data-id", g.id); cb.setAttribute("aria-label", "Bought " + g.gift);
+      var tx = el("span", "", null); tx.appendChild(el("span", "nm", g.gift)); tx.appendChild(el("span", "pr", money(g.price) + (g.bought ? " · bought" : "")));
+      lab.appendChild(cb); lab.appendChild(tx); li.appendChild(lab);
+      var e = el("button", "b", "Edit"); e.type = "button"; e.setAttribute("data-act", "edit"); e.setAttribute("data-id", g.id); e.setAttribute("data-label", "Edit");
+      var x = el("button", "b warn", "Delete"); x.type = "button"; x.setAttribute("data-act", "del"); x.setAttribute("data-id", g.id); x.setAttribute("data-label", "Delete");
+      var bt = el("div", "btns"); bt.appendChild(e); bt.appendChild(x); li.appendChild(bt); ul.appendChild(li);
+    });
+    sec.appendChild(ul); box.appendChild(sec);
+  });
+}
+
+// ---- buttons ----
+$("setBudget").addEventListener("click", setBudget);
+$("budget").addEventListener("keydown", function(e){ if (e.key === "Enter") setBudget(); });
+$("addGift").addEventListener("click", submit);
+$("cancelEdit").addEventListener("click", cancelEdit);
+["who", "gift", "price"].forEach(function(id){ $(id).addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); }); });
+$("people").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-act]"); if (!b) return;
+  var id = parseInt(b.getAttribute("data-id"), 10);
+  if (b.getAttribute("data-act") === "edit") edit(id); else del(id, b);
+});
+$("people").addEventListener("change", function(e){
+  var c = e.target; if (c.type !== "checkbox") return;
+  toggle(parseInt(c.getAttribute("data-id"), 10), c.checked);
+});
+$("reset").setAttribute("data-label", "Clear everything");
+$("reset").addEventListener("click", function(){
+  var b = $("reset");
+  if (!armed.reset) { disarmAll(); armed.reset = setTimeout(disarmAll, 5000); b.classList.add("armed"); b.textContent = "Tap again to clear everything"; return; }
+  disarmAll(); state = fresh(); editing = null; fillForm(null); $("budget").value = ""; save(); render(); say("Cleared. Start again whenever you like.");
+});
+
+window.GiftBudget = {
+  state: function(){ return JSON.parse(JSON.stringify(state)); },
+  load: load,
+  totals: function(budget, gifts){ return totals(budget, gifts); },
+  parseMoney: parseMoney,
+  money: money
+};
+load();
+})();
+</script>
+</body>
+</html>
